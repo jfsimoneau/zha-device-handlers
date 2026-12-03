@@ -2,13 +2,15 @@
 
 from typing import Any, Final
 
-from zigpy.quirks import CustomCluster
-from zigpy.quirks.v2 import QuirkBuilder
+from zha.quirks import SE_POLL_SUMMATION
 import zigpy.types as t
+from zigpy.zcl import ClusterType
 from zigpy.zcl.clusters.general import OnOff
 from zigpy.zcl.clusters.homeautomation import ElectricalMeasurement
 from zigpy.zcl.foundation import BaseAttributeDefs, ZCLAttributeDef
 
+from zhaquirks.builder import ButtonEvent, ButtonEventType, QuirkBuilder
+from zhaquirks.clusters import CustomCluster
 from zhaquirks.const import (
     BUTTON_1,
     BUTTON_2,
@@ -19,7 +21,6 @@ from zhaquirks.const import (
     TURN_OFF,
     TURN_ON,
 )
-from zhaquirks.quirk_ids import SE_POLL_SUMMATION
 from zhaquirks.ubisys import InputMode, UbisysCluster, UbisysInputConfigCluster
 
 
@@ -155,6 +156,35 @@ class UbisysS1RInputConfigCluster(UbisysInputConfigCluster):
                 COMMAND: OnOff.ServerCommandDefs.off.name,
             },
         }
+    )
+    # Factory default input configuration (ubisys technical reference, InputActions):
+    # each input is a push-button sending toggle when it goes down. The quirk's
+    # "Toggle switch" and "On/off switch" input modes are for latching switches
+    # instead (and also send toggle/off on release), so their commands are not
+    # modeled as button events.
+    .button_event_numbered(
+        number=1,
+        events=[
+            ButtonEvent(
+                event_type=ButtonEventType.PRESS_START,
+                trigger=(COMMAND_CLICK, BUTTON_1),
+            ),
+        ],
+        cluster_id=OnOff.cluster_id,
+        cluster_type=ClusterType.Client,
+        endpoint_id=2,
+    )
+    .button_event_numbered(
+        number=2,
+        events=[
+            ButtonEvent(
+                event_type=ButtonEventType.PRESS_START,
+                trigger=(COMMAND_CLICK, BUTTON_2),
+            ),
+        ],
+        cluster_id=OnOff.cluster_id,
+        cluster_type=ClusterType.Client,
+        endpoint_id=3,
     )
     .add_to_registry()
 )

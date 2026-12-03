@@ -1,7 +1,6 @@
 """Philips ROM001 device."""
 
 from zigpy.profiles import zha
-from zigpy.quirks import CustomDevice
 from zigpy.zcl.clusters.general import (
     Basic,
     Groups,
@@ -27,6 +26,7 @@ from zhaquirks.const import (
     PROFILE_ID,
     TURN_ON,
 )
+from zhaquirks.legacy import CustomDevice
 from zhaquirks.philips import (
     PHILIPS,
     SIGNIFY,
@@ -124,4 +124,15 @@ class PhilipsROM001(CustomDevice):
 
     device_automation_triggers = (
         PhilipsRom001RemoteCluster.generate_device_automation_triggers()
+    )
+
+    button_event_entities = PhilipsRom001RemoteCluster.generate_button_event_entities(
+        endpoint_id=1,
+        names={
+            1: {
+                "unique_id_suffix": "button",
+                "translation_key": "button",
+                "fallback_name": "Button",
+            }
+        },
     )
